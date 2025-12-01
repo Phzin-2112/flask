@@ -6,12 +6,9 @@
 
 {% block body %}
     <body>
-        <h1>
-            Perfil do Usuário:  {{ user.username }}
-        </h1>
+        <h1>Perfil do Usuário:  {{ user.username }}</h1>
+        <a href=" {{ url_for ('logout') }}">Sair</a>
 
-        <a href=" {{ url_for ('logout') }}">
-            Sair
-        </a>
+    <img src="{{ url_for('static', filename='posts_photos/defaut.png') }} " alt="Imagem">
     </body>
 {% endblock %}
