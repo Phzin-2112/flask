@@ -13,4 +13,4 @@ bcrypt = Bcrypt(app)
 login_manager = LoginManager(app)
 login_manager.login_view = 'homepage'
 
-from appfleshi import routes
+from appfleshi import routess
