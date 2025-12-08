@@ -3,3 +3,16 @@
   <a href="{{ url_for('profile', user_id=current_user.id) }}">Perfil</a>
   <a href="{{ url_for('logout') }}">Sair</a>
 </nav>
+<style>
+  nav a {
+    color: red;
+    text-decoration: none;
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    padding: 8px 15px;
+    background-color: #ffff;
+    border-radius: 5px; /* Bordas arredondadas */
+    transition: background-color 0.3s ease; /* Transição suave para o efeito hover */
+}
+</style>

@@ -19,6 +19,8 @@
             {% endfor %}
         {% endif %}
         </div>
+            {{ form.userPhoto.label(class="form-label") }}
+            {{ form.userPhoto(class="form-control") }}
         <div>
         {{ form.username.label(class="form-label") }}
         {{ form.username(class="form-control") }}

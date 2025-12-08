@@ -5,9 +5,27 @@
 {% endblock %}
 
 {% block body %}
+<style>
+    header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: red;
+    color: white;
+    padding: 10px 20px;
+    }
+</style>
 <body>
-    {% include "navbar.html" %}
-    <h1>Perfil do usuário: {{ user.username }}</h1>
+
+    <header>
+        {% include "navbar.html" %}
+
+        {% if user.id == current_user.id %}
+            <h1>Olá, {{ user.username }}</h1>
+        {% else %}
+            <h1>{{ user.username }}</h1>
+        {% endif %}
+        </header>
 
     {% if form %}
         <form method="post" enctype="multipart/form-data">
@@ -22,5 +40,3 @@
     {% endfor %}
 </body>
 {% endblock %}
-
-

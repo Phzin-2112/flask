@@ -8,9 +8,43 @@
     {% include "navbar.html" %}
     <h1>Feed Principal</h1>
 
-    {% for photo in photos %}
-        <a href="{{ url_for('profile', user_id=photo.user_id) }}">
-            <img src="{{ url_for('static', filename='posts_photos/' ~ photo.file_name) }}" alt="imagem">
-        </a>
-    {% endfor %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div>
+        {% for photo in photos %}
+        <div class="photo-item" style="border: 1px solid #ccc; margin-bottom: 20px; padding: 10px; text-align: center;">
+
+            <div style="margin: 10px auto;">
+                <img src="{{ url_for('static', filename='posts_photos/' ~ photo.file_name) }}" alt="Imagem" style="max-width: 100%; height: auto;">
+            </div>
+
+            <hr style="border-top: 1px solid #eee;">
+
+            <a href="{{ url_for('profile', user_id=photo.user_id) }}" style="text-decoration: none; margin-right: 10px;">
+                <button type="button" class="btn btn-info">
+                    Perfil do usuário
+                </button>
+            </a>
+
+            <form action="{{ url_for('share_to_profile', photo_id=photo.id) }}" method="POST" style="display: inline-block;">
+                {% if photo.user_id != current_user.id %}
+                    <button type="submit" class="btn btnShare" style="background-color: green; color: white; padding: 5px 10px; border: none;">
+                        Compartilhar no Meu Perfil
+                    </button>
+                {% else %}
+                    <button type="button" class="btn btn-secondary" disabled>Sua Própria Foto</button>
+                {% endif %}
+            </form>
+
+        </div>
+        {% endfor %}
+    </div>
 {% endblock %}
