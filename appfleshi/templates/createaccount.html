@@ -5,20 +5,43 @@
  {% endblock %}
 
  {% block form %}
+<div class="container d-flex justify-content-center">
+  <div class="border m-5 shadow-lg rounded-5 p-5 max-w-[50%] w-50">
     <form method="post">
         {{ form.csrf_token }}
-        {{ form.email.label() }}
-        {{ form.email() }}
+        <div>
+        {{ form.email.label(class="form-label") }}
+        {{ form.email(class="form-control") }}
 
-        {{ form.username.label() }}
-        {{ form.username() }}
+        {% if form.email.errors %}
+            {% for error in form.email.errors %}
+                <p class="">{{ error }}</p>
+            {% endfor %}
+        {% endif %}
+        </div>
+        <div>
+        {{ form.username.label(class="form-label") }}
+        {{ form.username(class="form-control") }}
 
-        {{ form.password.label() }}
-        {{ form.password() }}
-
-        {{ form.confirm_password.label() }}
-        {{ form.confirm_password() }}
-
-        {{ form.submit() }}
+        {% if form.username.errors %}
+            {% for error in form.username.errors %}
+                <p class="">{{ error }}</p>
+            {% endfor %}
+        {% endif %}
+        </div>
+        <div>
+            {{ form.password.label(class="form-label") }}
+            {{ form.password(class="form-control") }}
+        </div>
+        <div>
+            {{ form.confirm_password.label(class="form-label") }}
+            {{ form.confirm_password(class="form-control") }}
+        </div>
+        {{ form.submit(class="btn btn-outline-danger mt-3 w-100") }}
     </form>
+  </div>
+</div>
+         <div class="container d-flex justify-content-center">
+            <a href="{{ url_for('homepage') }}" class="register-link-text ">Já tem uma conta? Cadastre-se</a>
+         </div>
  {% endblock %}
