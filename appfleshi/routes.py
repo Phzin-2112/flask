@@ -1,11 +1,12 @@
-from flask import render_template, url_for, redirect, flash
+from flask import render_template, url_for, redirect, flash, request
 from flask_login import login_required, login_user, logout_user, current_user
-from appfleshi.forms import LoginForm, RegisterForm, PhotoForm
+from appfleshi.forms import LoginForm, RegisterForm, PhotoForm, UpdateProfileForm
 from appfleshi import app, database, bcrypt
 from appfleshi.models import User, Photo
 import os
 from werkzeug.utils import secure_filename
 import time
+
 
 @app.route('/', methods=['GET', 'POST'])
 def homepage():
@@ -21,44 +22,27 @@ def homepage():
 @app.route('/profile/<user_id>', methods=['GET', 'POST'])
 @login_required
 def profile(user_id):
-    # Se for o próprio perfil, permite upload
     if int(user_id) == int(current_user.id):
+        user_data = current_user
         photo_form = PhotoForm()
         if photo_form.validate_on_submit():
             file = photo_form.photo.data
-
-            # 1. Cria um nome de arquivo único
             filename, ext = os.path.splitext(file.filename)
             unique_name = f"{filename}_{int(time.time())}{ext}"
+            if not os.path.exists(app.config['UPLOAD_FOLDER']):
+                os.makedirs(app.config['UPLOAD_FOLDER'])
+            # ---------------------------
 
-            # 2. Define o caminho para salvar o arquivo
-            path = os.path.join(os.path.abspath(os.path.dirname(__file__)), app.config['UPLOAD_FOLDER'], unique_name)
-            file.save(path)
-
-            # 3. Lógica de atualização/substituição no DB
-            existing_photo = Photo.query.filter_by(user_id=current_user.id).first()
-            if existing_photo:
-                # Remove o arquivo físico antigo
-                old_path = os.path.join(os.path.abspath(os.path.dirname(__file__)), app.config['UPLOAD_FOLDER'],
-                                        existing_photo.file_name)
-                if os.path.exists(old_path):
-                    os.remove(old_path)
-
-                # Atualiza o DB
-                existing_photo.file_name = unique_name
-                flash('Foto de perfil atualizada com sucesso!', 'success')
-            else:
-                # Adiciona nova foto
-                photo = Photo(file_name=unique_name, user_id=current_user.id)
-                database.session.add(photo)
-                flash('Foto de perfil adicionada com sucesso!', 'success')
-
+            pic_path = os.path.join(app.config['UPLOAD_FOLDER'], unique_name)
+            file.save(pic_path)
+            photo = Photo(file_name=unique_name, user_id=current_user.id)
+            database.session.add(photo)
+            flash('Nova foto adicionada ao seu perfil!', 'success')
             database.session.commit()
 
-        # Renderiza o próprio perfil com o formulário
-        return render_template('profile.html', user=current_user, form=photo_form)
+            return redirect(url_for('profile', user_id=current_user.id))
 
-    # Se for o perfil de outra pessoa, não exibe o formulário
+        return render_template('profile.html', user=user_data, form=photo_form)
     else:
         user = User.query.get(int(user_id))
         if user:
@@ -66,18 +50,41 @@ def profile(user_id):
         else:
             flash('Usuário não encontrado.', 'error')
             return redirect(url_for('feed'))
+
+
 @app.route('/createaccount', methods=['GET', 'POST'])
 def createaccount():
     register_form = RegisterForm()
     if register_form.validate_on_submit():
         password = bcrypt.generate_password_hash(register_form.password.data)
-        user = User(username=register_form.username.data, password=password, email=register_form.email.data)
+        profile_filename = 'default.jpg'
+
+        PROFILE_FOLDER = os.path.join(os.path.abspath(os.path.dirname(__file__)), 'static/profile_pics')
+        if register_form.profile_pic.data:
+            original_filename = secure_filename(register_form.profile_pic.data.filename)
+
+            if not os.path.exists(PROFILE_FOLDER):
+                os.makedirs(PROFILE_FOLDER)
+
+            pic_path = os.path.join(PROFILE_FOLDER, original_filename)
+            register_form.profile_pic.data.save(pic_path)
+            profile_filename = original_filename
+
+        user = User(
+            username=register_form.username.data,
+            password=password,
+            email=register_form.email.data,
+            profile_pic=profile_filename,
+            bio=''
+        )
+
         database.session.add(user)
         database.session.commit()
         login_user(user, remember=True)
 
         return redirect(url_for('profile', user_id=user.id))
     return render_template('createaccount.html', form=register_form)
+
 
 @app.route('/logout', methods=['GET', 'POST'])
 @login_required
@@ -86,16 +93,46 @@ def logout():
     return redirect(url_for('homepage'))
 
 
+@app.route('/edit_profile', methods=['GET', 'POST'])
+@login_required
+def edit_profile():
+    form = UpdateProfileForm()
+
+    if form.validate_on_submit():
+        if form.profile_pic.data:
+            filename = secure_filename(form.profile_pic.data.filename)
+            PROFILE_FOLDER = os.path.join(os.path.abspath(os.path.dirname(__file__)), 'static/profile_pics')
+
+            if not os.path.exists(PROFILE_FOLDER):
+                os.makedirs(PROFILE_FOLDER)
+
+            pic_path = os.path.join(PROFILE_FOLDER, filename)
+            form.profile_pic.data.save(pic_path)
+            current_user.profile_pic = filename
+
+        current_user.username = form.username.data
+        current_user.email = form.email.data
+        current_user.bio = form.bio.data
+
+        database.session.commit()
+        flash('Seu perfil foi atualizado com sucesso!', 'success')
+        return redirect(url_for('profile', user_id=current_user.id))
+
+    elif request.method == 'GET':
+        form.username.data = current_user.username
+        form.email.data = current_user.email
+        form.bio.data = current_user.bio
+
+    return render_template('edit_profile.html', title='Editar Perfil', form=form)
+
+
 @app.route("/feed")
 @login_required
 def feed():
-    # Nota: 'upload_file' não existe no seu modelo 'Photo'.
-    # Mude para um campo válido ou use 'id' para ordenar por criação.
     photos = Photo.query.order_by(Photo.id.desc()).all()
     return render_template("feed.html", photos=photos)
 
 
-# --- CORREÇÃO AQUI ---
 @app.route("/share_to_profile/<int:photo_id>", methods=['POST'])
 @login_required
 def share_to_profile(photo_id):
@@ -120,4 +157,23 @@ def share_to_profile(photo_id):
     database.session.add(shared_photo)
     database.session.commit()
     flash('Foto compartilhada com sucesso no seu perfil!', 'success')
+    return redirect(url_for('profile', user_id=current_user.id))
+
+
+@app.route("/delete_photo/<int:photo_id>", methods=['POST'])
+@login_required
+def delete_photo(photo_id):
+    photo_to_delete = Photo.query.get(photo_id)
+
+    if photo_to_delete and photo_to_delete.user_id == current_user.id:
+        try:
+            database.session.delete(photo_to_delete)
+            database.session.commit()
+            flash('Foto removida com sucesso do seu perfil!', 'success')
+
+        except Exception as e:
+            database.session.rollback()
+            flash(f'Ocorreu um erro ao tentar excluir a foto: {e}', 'error')
+    else:
+        flash('Você não tem permissão para excluir esta foto ou ela não existe.', 'error')
     return redirect(url_for('profile', user_id=current_user.id))

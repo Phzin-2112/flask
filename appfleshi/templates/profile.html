@@ -5,38 +5,112 @@
 {% endblock %}
 
 {% block body %}
+    {% include "navbar.html" %}
+
+    <div class="container mt-5">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="row mb-5 align-items-center">
+            <div class="col-md-3 text-center">
+                <img src="{{ url_for('static', filename='profile_pics/' ~ user.profile_pic) }}"
+                     alt="Foto de Perfil"
+                     class="img-fluid rounded-circle"
+                     style="width: 150px; height: 150px; object-fit: cover;">
+            </div>
+            <div class="col-md-9">
+                <div class="d-flex align-items-center mb-3">
+                    <h1 class="h2 mb-0 me-3">{{ user.username }}</h1>
+                    {% if user.id == current_user.id %}
+                        <a href="{{ url_for('edit_profile') }}" class="btn btn-outline-secondary btn-sm">Editar Perfil</a>
+                    {% else %}
+                        <a href="#" class="btn btn-primary btn-sm">Seguir</a>
+                    {% endif %}
+                </div>
+                <div class="d-flex mb-3">
+                    <div class="me-4">**{{ user.photos|length }}** posts</div>
+                    <div class="me-4">**0** seguidores</div>
+                    <div>**0** seguindo</div>
+                </div>
+                <p>{{ user.bio if user.bio else 'Nenhuma biografia disponível.' }}</p>
+            </div>
+        </div>
+            {% if form and user.id == current_user.id %}
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card p-3">
+                        <h5 class="card-title">Atualizar/Postar Foto de Perfil</h5>
+                        <form method="post" enctype="multipart/form-data" class="row gx-3 gy-2 align-items-center">
+                            {{ form.csrf_token }}
+                            <div class="col-sm-10">
+                                {{ form.photo(class="form-control") }}
+                            </div>
+                            <div class="col-sm-2">
+                                {{ form.submit(class="btn btn-primary w-100") }}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <hr>
+
+        <div class="row g-1">
+            {% for photo in user.photos %}
+                <div class="col-4">
+                    <div class="photo-square-container">
+                        <img src="{{ url_for('static', filename='posts_photos/' ~ photo.file_name) }}"
+                             alt="Postagem"
+                             class="photo-grid-img">
+                        {% if user.id == current_user.id %}
+                            <form action="{{ url_for('delete_photo', photo_id=photo.id) }}" method="POST" class="delete-form-overlay">
+                                <button type="submit" class="btn btn-danger btn-sm">Excluir</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
 <style>
-    header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: red;
-    color: white;
-    padding: 10px 20px;
+    .photo-square-container {
+        position: relative;
+        width: 100%;
+        padding-top: 100%;
+        overflow: hidden;
+    }
+    .photo-grid-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        cursor: pointer;
+    }
+
+    .delete-form-overlay {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        /* Usa opacity em vez de display: none para permitir a transição */
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .photo-square-container:hover .delete-form-overlay {
+        opacity: 1; /* Mostra no hover */
     }
 </style>
-<body>
 
-    <header>
-        {% include "navbar.html" %}
-
-        {% if user.id == current_user.id %}
-            <h1>Olá, {{ user.username }}</h1>
-        {% else %}
-            <h1>{{ user.username }}</h1>
-        {% endif %}
-        </header>
-
-    {% if form %}
-        <form method="post" enctype="multipart/form-data">
-            {{ form.csrf_token }}
-            {{ form.photo() }}
-            {{ form.submit() }}
-        </form>
-    {% endif %}
-
-    {% for photo in user.photos %}
-        <img src="{{ url_for('static', filename='posts_photos/' ~ photo.file_name) }}" alt="imagem">
-    {% endfor %}
-</body>
 {% endblock %}

@@ -1,49 +1,61 @@
- {% extends 'homepage.html' %}
+{% extends 'homepage.html' %}
 
  {% block title %}
     Fléshi - Criar conta
  {% endblock %}
 
  {% block form %}
-<div class="container d-flex justify-content-center">
-  <div class="border m-5 shadow-lg rounded-5 p-5 max-w-[50%] w-50">
-    <form method="post">
-        {{ form.csrf_token }}
-        <div>
-        {{ form.email.label(class="form-label") }}
-        {{ form.email(class="form-control") }}
+    <div class="container d-flex justify-content-center align-items-center">
+        <div class="w-100" style="max-width: 500px;">
 
-        {% if form.email.errors %}
-            {% for error in form.email.errors %}
-                <p class="">{{ error }}</p>
-            {% endfor %}
-        {% endif %}
-        </div>
-            {{ form.userPhoto.label(class="form-label") }}
-            {{ form.userPhoto(class="form-control") }}
-        <div>
-        {{ form.username.label(class="form-label") }}
-        {{ form.username(class="form-control") }}
+            <h1 class="text-center mb-4 text-danger">
+                Criar Conta
+            </h1>
+            <div class="card shadow-lg p-4 rounded-4">
+                <form method="post" enctype="multipart/form-data">
+                    {{ form.csrf_token }}
 
-        {% if form.username.errors %}
-            {% for error in form.username.errors %}
-                <p class="">{{ error }}</p>
-            {% endfor %}
-        {% endif %}
+                    <div class="mb-3">
+                        {{ form.email.label(class="form-label") }}
+                        {{ form.email(class="form-control form-control-lg") }}
+                        {% if form.email.errors %}
+                            {% for error in form.email.errors %}
+                                <p class="text-danger mt-1">{{ error }}</p>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.profile_pic.label(class="form-label") }}
+                        {{ form.profile_pic(class="form-control form-control-lg") }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.username.label(class="form-label") }}
+                        {{ form.username(class="form-control form-control-lg") }}
+                        {% if form.username.errors %}
+                            {% for error in form.username.errors %}
+                                <p class="text-danger mt-1">{{ error }}</p>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.password.label(class="form-label") }}
+                        {{ form.password(class="form-control form-control-lg") }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.confirm_password.label(class="form-label") }}
+                        {{ form.confirm_password(class="form-control form-control-lg") }}
+                    </div>
+                    {{ form.submit(class="btn btn-danger mt-3 w-100 btn-lg") }}
+                </form>
+            </div>
+            <div class="text-center mt-4">
+                <a href="{{ url_for('homepage') }}" class="register-link-text">Já tem uma conta? Entre</a>
+            </div>
+
         </div>
-        <div>
-            {{ form.password.label(class="form-label") }}
-            {{ form.password(class="form-control") }}
-        </div>
-        <div>
-            {{ form.confirm_password.label(class="form-label") }}
-            {{ form.confirm_password(class="form-control") }}
-        </div>
-        {{ form.submit(class="btn btn-outline-danger mt-3 w-100") }}
-    </form>
-  </div>
-</div>
-         <div class="container d-flex justify-content-center">
-            <a href="{{ url_for('homepage') }}" class="register-link-text ">Já tem uma conta? Cadastre-se</a>
-         </div>
+    </div>
  {% endblock %}

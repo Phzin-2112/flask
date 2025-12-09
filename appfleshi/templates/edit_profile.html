@@ -1,0 +1,74 @@
+{% extends "homepage.html" %}
+
+{% block title %}
+    Fléshi - Editar Perfil
+{% endblock %}
+
+{% block body %}
+    <!-- Inclui sua barra de navegação -->
+    {% include "navbar.html" %}
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card p-4 shadow">
+                    <h2 class="text-center mb-4">Editar Perfil</h2>
+                    
+                    <!-- O enctype é necessário porque o formulário permite upload de arquivos (foto) -->
+                    <form method="POST" action="{{ url_for('edit_profile') }}" enctype="multipart/form-data">
+                        {{ form.hidden_tag() }}
+                        
+                        <!-- Campo Nome de Usuário -->
+                        <div class="mb-3">
+                            {{ form.username.label(class="form-label") }}
+                            <!-- Adiciona a classe 'is-invalid' se houver erros para mostrar feedback visual do Bootstrap -->
+                            {{ form.username(class="form-control" + (" is-invalid" if form.username.errors else "")) }}
+                            {% if form.username.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.username.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Campo E-mail -->
+                        <div class="mb-3">
+                            {{ form.email.label(class="form-label") }}
+                            {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else "")) }}
+                             {% if form.email.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.email.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Campo Biografia (TextArea) -->
+                        <div class="mb-3">
+                            {{ form.bio.label(class="form-label") }}
+                            {{ form.bio(class="form-control" + (" is-invalid" if form.bio.errors else ""), rows=4) }}
+                             {% if form.bio.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.bio.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Campo Foto de Perfil (FileField) -->
+                        <div class="mb-3">
+                            {{ form.profile_pic.label(class="form-label") }}
+                            {{ form.profile_pic(class="form-control") }}
+                        </div>
+
+                        <!-- Botão de Enviar -->
+                        {{ form.submit(class="btn btn-primary w-100") }}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
